@@ -5,9 +5,10 @@ import type { AlbumWithImages } from "../types/AlbumWithImages";
 
 interface TypeCardsProps {
   filteredAlbums: AlbumWithImages[];
+  setReleaseType: React.Dispatch<React.SetStateAction<string>>;
 }
 
-function Cards({ filteredAlbums }: TypeCardsProps) {
+function Cards({ filteredAlbums, setReleaseType }: TypeCardsProps) {
   const [page, setPage] = useState<number>(1);
   const navigate = useNavigate();
 
@@ -17,6 +18,12 @@ function Cards({ filteredAlbums }: TypeCardsProps) {
   const indexOne = indexLast - albumsXPage;
 
   const albumScreen = filteredAlbums.slice(indexOne, indexLast);
+
+  if (page === 1) {
+    setReleaseType("New Releases");
+  } else {
+    setReleaseType("Old Releases");
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-10">

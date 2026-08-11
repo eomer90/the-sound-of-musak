@@ -49,14 +49,16 @@ function DetalleAlbum() {
     <>
       <header className="bg-zinc-950 text-white">
         <div className="border-b border-zinc-800">
-          <div className="mx-auto flex max-w-7xl items-center gap-8 px-6 py-4">
+          <div className="mx-auto flex max-w-7xl items-center px-6 py-4">
             <Link to="/" className="shrink-0">
               <h1 className="text-3xl font-black tracking-tight">
                 The Sound of Musak
               </h1>
             </Link>
 
-            <button className="text-2xl hover:text-zinc-400">🛒</button>
+            <button className="ml-auto text-2xl transition hover:text-zinc-400">
+              🛒
+            </button>
           </div>
         </div>
 

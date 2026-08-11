@@ -11,8 +11,8 @@ function Home() {
   const [albums, setAlbums] = useState<AlbumWithImages[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
-  const [selectBar, setSelectBar] = useState<string>("name");
   const [bar, setBar] = useState<string>("");
+  const [releaseType, setReleaseType] = useState<string>("");
 
   const getAlbums = async () => {
     try {
@@ -36,17 +36,13 @@ function Home() {
     getAlbums();
   }, []);
 
-  const filteredAlbums = albums.filter((a) => {
-    if (selectBar === "name") {
-      return a.name.toLowerCase().includes(bar.toLowerCase());
-    } else if (selectBar === "artist") {
-      return a.artist.toLowerCase().includes(bar.toLowerCase());
-    } else if (selectBar === "genre") {
-      return a.genre.toLowerCase().includes(bar.toLowerCase());
-    } else {
-      return true;
-    }
-  });
+  const filteredAlbums = albums.filter(
+    (a) =>
+      a.name.toLowerCase().includes(bar.toLowerCase()) ||
+      a.artist.toLowerCase().includes(bar.toLowerCase()) ||
+      a.genre.toLowerCase().includes(bar.toLowerCase()) ||
+      a.condition.toLowerCase().includes(bar.toLowerCase()),
+  );
 
   return (
     <>
@@ -60,12 +56,7 @@ function Home() {
             </Link>
 
             <div className="w-full max-w-2xl">
-              <Bar
-                selectBar={selectBar}
-                setSelectBar={setSelectBar}
-                bar={bar}
-                setBar={setBar}
-              />
+              <Bar bar={bar} setBar={setBar} />
             </div>
 
             <button className="text-2xl hover:text-zinc-400">🛒</button>
@@ -80,14 +71,31 @@ function Home() {
         </div>
       </header>
 
-      <main>
-        <div>
-          {loading && <p>Loading records...</p>}
-          {error && <p>{error}</p>}
+      <main className="min-h-screen bg-zinc-100">
+        <div className="mx-auto max-w-7xl px-6 pt-10">
+          <h2 className="text-3xl font-black tracking-tight text-zinc-950">
+            {releaseType}
+          </h2>
+
+          <div className="mt-2 h-1 w-12 rounded-full bg-zinc-950" />
+
+          {loading && (
+            <p className="mt-8 text-center text-sm font-medium text-zinc-500">
+              Loading records...
+            </p>
+          )}
+
+          {error && (
+            <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+              <p className="text-sm font-medium text-red-700">{error}</p>
+            </div>
+          )}
         </div>
-        <div>
-          <Cards filteredAlbums={filteredAlbums} />
-        </div>
+
+        <Cards
+          filteredAlbums={filteredAlbums}
+          setReleaseType={setReleaseType}
+        />
       </main>
 
       <footer className="mt-12 border-t border-zinc-800 bg-zinc-950 text-white">
