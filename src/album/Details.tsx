@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { AlbumWithImages } from "../types/AlbumWithImages";
 import { Link } from "react-router-dom";
+import Modal from "../modals/Modal";
 
 const SERVER = "http://localhost:3000";
 const ROUTE = "/albums";
@@ -23,10 +24,18 @@ const defaultState: AlbumWithImages = {
   backImage: "",
 };
 
-function DetalleAlbum() {
+interface CartProp {
+  itemsInCart: number;
+  cart: string[];
+  setCart: React.Dispatch<React.SetStateAction<string[]>>;
+}
+
+function Details({ itemsInCart, cart, setCart }: CartProp) {
   const [selectedAlbum, setSelectedAlbum] =
     useState<AlbumWithImages>(defaultState);
   const [showBack, setShowBack] = useState<boolean>(false);
+  const [addedText, setAddedText] = useState<string>("");
+  const [openModal, setOpenModal] = useState<boolean>(false);
 
   const { id } = useParams();
 
@@ -39,6 +48,17 @@ function DetalleAlbum() {
     } catch (error) {
       console.log(error);
     }
+  };
+
+  const addToCart = () => {
+    if (cart.includes(selectedAlbum._id)) {
+      setAddedText(`The record ${selectedAlbum.name} is already in cart`);
+    } else {
+      setCart([...cart, selectedAlbum._id]);
+      setAddedText(`${selectedAlbum.name} added to cart`);
+    }
+
+    setOpenModal(true);
   };
 
   useEffect(() => {
@@ -56,9 +76,15 @@ function DetalleAlbum() {
               </h1>
             </Link>
 
-            <button className="ml-auto text-2xl transition hover:text-zinc-400">
+            <Link
+              to="/Cart"
+              className="relative ml-auto text-2xl transition hover:text-zinc-400"
+            >
               🛒
-            </button>
+              <span className="absolute -right-3 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+                {itemsInCart}
+              </span>
+            </Link>
           </div>
         </div>
 
@@ -218,6 +244,7 @@ function DetalleAlbum() {
                 <button
                   disabled={!selectedAlbum.availability}
                   className="mt-8 w-full rounded-md bg-zinc-950 px-6 py-3 font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-300"
+                  onClick={addToCart}
                 >
                   {selectedAlbum.availability ? "Add to Cart" : "Out of Stock"}
                 </button>
@@ -246,8 +273,13 @@ function DetalleAlbum() {
           </div>
         </div>
       </footer>
+      <Modal
+        addedText={addedText}
+        openModal={openModal}
+        setOpenModal={setOpenModal}
+      />
     </>
   );
 }
 
-export default DetalleAlbum;
+export default Details;

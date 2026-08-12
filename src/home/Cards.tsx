@@ -48,7 +48,7 @@ function Cards({ filteredAlbums, setReleaseType }: TypeCardsProps) {
 
               <div className="mt-4 flex items-center justify-between">
                 <p className="text-xl font-bold">
-                  ${album.price.toLocaleString()}MXN
+                  ${album.price.toLocaleString()} MXN
                 </p>
 
                 <span className="text-xs text-zinc-500">{album.genre}</span>

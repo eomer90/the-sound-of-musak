@@ -1,16 +1,40 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 import Home from "./home/Home";
 import Admin from "./admin/Admin";
 import Details from "./album/Details";
+import Cart from "./home/Cart";
 
 function App() {
+  const [cart, setCart] = useState<string[]>(() => {
+    const savedCart = localStorage.getItem("cart");
+    return savedCart ? JSON.parse(savedCart) : [];
+  });
+
+  const itemsInCart = cart.length;
+
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home itemsInCart={itemsInCart} />} />
         <Route path="/admin" element={<Admin />} />
-        <Route path="/albums/:id" element={<Details />} />
+        <Route
+          path="/albums/:id"
+          element={
+            <Details itemsInCart={itemsInCart} cart={cart} setCart={setCart} />
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <Cart itemsInCart={itemsInCart} cart={cart} setCart={setCart} />
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

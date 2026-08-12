@@ -7,7 +7,11 @@ import type { AlbumWithImages } from "../types/AlbumWithImages";
 const SERVER = "http://localhost:3000";
 const ROUTE = "/albums";
 
-function Home() {
+interface CartProps {
+  itemsInCart: number;
+}
+
+function Home({ itemsInCart }: CartProps) {
   const [albums, setAlbums] = useState<AlbumWithImages[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
@@ -59,7 +63,15 @@ function Home() {
               <Bar bar={bar} setBar={setBar} />
             </div>
 
-            <button className="text-2xl hover:text-zinc-400">🛒</button>
+            <Link
+              to="/Cart"
+              className="relative shrink-0 text-2xl transition hover:text-zinc-400"
+            >
+              🛒
+              <span className="absolute -right-3 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+                {itemsInCart}
+              </span>
+            </Link>
           </div>
         </div>
 
@@ -78,6 +90,11 @@ function Home() {
           </h2>
 
           <div className="mt-2 h-1 w-12 rounded-full bg-zinc-950" />
+
+          <p className="mt-3 text-sm text-zinc-500">
+            All records are unique items, so there is only one copy available of
+            each release.
+          </p>
 
           {loading && (
             <p className="mt-8 text-center text-sm font-medium text-zinc-500">
