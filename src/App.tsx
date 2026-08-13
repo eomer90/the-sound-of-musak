@@ -5,6 +5,7 @@ import Home from "./home/Home";
 import Admin from "./admin/Admin";
 import Details from "./album/Details";
 import Cart from "./home/Cart";
+import Checkout from "./home/Checkout";
 
 function App() {
   const [cart, setCart] = useState<string[]>(() => {
@@ -34,6 +35,10 @@ function App() {
           element={
             <Cart itemsInCart={itemsInCart} cart={cart} setCart={setCart} />
           }
+        />
+        <Route
+          path="/checkout"
+          element={<Checkout cart={cart} setCart={setCart} />}
         />
       </Routes>
     </BrowserRouter>

@@ -23,9 +23,9 @@ function Home({ itemsInCart }: CartProps) {
       const req = await fetch(SERVER + ROUTE);
       const result = await req.json();
       if (!req.ok) {
-        throw new Error(result.mensaje);
+        throw new Error(result.message);
       }
-      setAlbums(result.coleccion);
+      setAlbums(result.collection);
       console.log(result);
     } catch (error) {
       if (error instanceof Error) {

@@ -52,10 +52,10 @@ function Details({ itemsInCart, cart, setCart }: CartProp) {
 
   const addToCart = () => {
     if (cart.includes(selectedAlbum._id)) {
-      setAddedText(`The record ${selectedAlbum.name} is already in cart`);
+      setAddedText(`${selectedAlbum.name} is already in cart`);
     } else {
       setCart([...cart, selectedAlbum._id]);
-      setAddedText(`${selectedAlbum.name} added to cart`);
+      setAddedText(`${selectedAlbum.name} was added to cart`);
     }
 
     setOpenModal(true);
@@ -72,7 +72,7 @@ function Details({ itemsInCart, cart, setCart }: CartProp) {
           <div className="mx-auto flex max-w-7xl items-center px-6 py-4">
             <Link to="/" className="shrink-0">
               <h1 className="text-3xl font-black tracking-tight">
-                The Sound of Musak
+                The Sound Of Musak | Record Store
               </h1>
             </Link>
 

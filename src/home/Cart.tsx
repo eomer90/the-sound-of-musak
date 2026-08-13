@@ -1,6 +1,7 @@
 import type { AlbumWithImages } from "../types/AlbumWithImages";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface CartProp {
   cart: string[];
@@ -14,6 +15,8 @@ const ROUTE = "/albums";
 function Cart({ itemsInCart, cart, setCart }: CartProp) {
   const [cartAlbums, setCartAlbums] = useState<AlbumWithImages[]>([]);
 
+  const navigate = useNavigate();
+
   const deleteFromCart = (id: string) => {
     setCart(cart.filter((albumId) => albumId !== id));
   };
@@ -22,7 +25,7 @@ function Cart({ itemsInCart, cart, setCart }: CartProp) {
     try {
       const req = await fetch(SERVER + ROUTE);
       const result = await req.json();
-      const albumsInCart = result.coleccion.filter((a: AlbumWithImages) =>
+      const albumsInCart = result.collection.filter((a: AlbumWithImages) =>
         cart.includes(a._id),
       );
       setCartAlbums(albumsInCart);
@@ -48,7 +51,7 @@ function Cart({ itemsInCart, cart, setCart }: CartProp) {
           <div className="mx-auto flex max-w-7xl items-center px-6 py-4">
             <Link to="/" className="shrink-0">
               <h1 className="text-3xl font-black tracking-tight">
-                The Sound of Musak
+                The Sound Of Musak | Record Store
               </h1>
             </Link>
 
@@ -140,7 +143,10 @@ function Cart({ itemsInCart, cart, setCart }: CartProp) {
                   </span>
                 </div>
 
-                <button className="w-full max-w-sm rounded-md bg-zinc-950 px-6 py-3 text-sm font-bold text-white transition hover:bg-zinc-800">
+                <button
+                  className="w-full max-w-sm rounded-md bg-zinc-950 px-6 py-3 text-sm font-bold text-white transition hover:bg-zinc-800"
+                  onClick={() => navigate("/checkout")}
+                >
                   Proceed to Checkout
                 </button>
               </div>

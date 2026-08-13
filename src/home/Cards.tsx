@@ -37,7 +37,11 @@ function Cards({ filteredAlbums, setReleaseType }: TypeCardsProps) {
               <img
                 src={album.frontImage}
                 alt={`${album.name} album cover`}
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                className={`h-full w-full object-cover transition duration-500 ${
+                  album.availability
+                    ? "group-hover:scale-105"
+                    : "grayscale opacity-50"
+                }`}
               />
             </div>
 
@@ -45,6 +49,14 @@ function Cards({ filteredAlbums, setReleaseType }: TypeCardsProps) {
               <h2 className="truncate text-lg font-bold">{album.name}</h2>
 
               <p className="mt-1 text-sm text-zinc-400">{album.artist}</p>
+
+              <p className="mt-2 text-sm font-semibold">
+                {album.availability ? (
+                  <span className="text-green-400">● In Stock</span>
+                ) : (
+                  <span className="text-red-400">● Out of Stock</span>
+                )}
+              </p>
 
               <div className="mt-4 flex items-center justify-between">
                 <p className="text-xl font-bold">
