@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { NewAlbum } from "../types/NewAlbum";
 
 const SERVER = "http://localhost:3000";
@@ -18,10 +18,71 @@ const defaulState: NewAlbum = {
   desc: "",
 };
 
-function AdminForm() {
+interface Props {
+  albumSelectedEdit: string;
+}
+
+function AdminForm({ albumSelectedEdit }: Props) {
   const [album, setAlbum] = useState<NewAlbum>(defaulState);
   const [frontImage, setFrontImage] = useState<File | null>(null);
   const [backImage, setBackImage] = useState<File | null>(null);
+
+  const getAlbum = async () => {
+    try {
+      const id = albumSelectedEdit;
+
+      const req = await fetch(`${SERVER}${ROUTE}/${id}`);
+
+      if (!req.ok) {
+        throw new Error("Error al obtener el álbum");
+      }
+
+      const data = await req.json();
+      const albumData = data.album;
+
+      setAlbum({
+        name: albumData.name ?? "",
+        artist: albumData.artist ?? "",
+        price: albumData.price ?? 0,
+        condition: albumData.condition ?? "Sealed",
+        format: albumData.format ?? "",
+        label: albumData.label ?? "",
+        country: albumData.country ?? "",
+        year: albumData.year ?? "",
+        genre: albumData.genre ?? "",
+        availability: albumData.availability ?? true,
+        desc: albumData.desc ?? "",
+        frontImage: albumData.frontImage ?? "",
+        backImage: albumData.backImage ?? "",
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const createFormData = (
+    data: NewAlbum,
+    frontImage: File | null,
+    backImage: File | null,
+  ) => {
+    const formData = new FormData();
+
+    Object.entries(data).forEach(([key, value]) => {
+      if (key !== "frontImage" && key !== "backImage") {
+        formData.append(key, String(value));
+      }
+    });
+
+    if (frontImage) {
+      formData.append("frontImage", frontImage);
+    }
+
+    if (backImage) {
+      formData.append("backImage", backImage);
+    }
+
+    return formData;
+  };
 
   const postAlbum = async (
     data: NewAlbum,
@@ -29,32 +90,42 @@ function AdminForm() {
     backImage: File | null,
   ) => {
     try {
-      const formData = new FormData();
+      const formData = createFormData(data, frontImage, backImage);
 
-      formData.append("name", data.name);
-      formData.append("artist", data.artist);
-      formData.append("price", String(data.price));
-      formData.append("condition", data.condition);
-      formData.append("format", data.format);
-      formData.append("label", data.label);
-      formData.append("country", data.country);
-      formData.append("year", data.year);
-      formData.append("genre", data.genre);
-      formData.append("availability", String(data.availability));
-      formData.append("desc", data.desc);
-
-      if (frontImage) {
-        formData.append("frontImage", frontImage);
-      }
-
-      if (backImage) {
-        formData.append("backImage", backImage);
-      }
-
-      const req = await fetch(SERVER + ROUTE, {
+      const req = await fetch(`${SERVER}${ROUTE}`, {
         method: "POST",
         body: formData,
       });
+
+      if (!req.ok) {
+        throw new Error("Error al crear el álbum");
+      }
+
+      const result = await req.json();
+
+      console.log(result);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const patchAlbum = async (
+    data: NewAlbum,
+    frontImage: File | null,
+    backImage: File | null,
+  ) => {
+    try {
+      const formData = createFormData(data, frontImage, backImage);
+      const id = albumSelectedEdit;
+
+      const req = await fetch(`${SERVER}${ROUTE}/${id}`, {
+        method: "PATCH",
+        body: formData,
+      });
+
+      if (!req.ok) {
+        throw new Error("Error al actualizar el álbum");
+      }
 
       const result = await req.json();
 
@@ -68,18 +139,37 @@ function AdminForm() {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = e.target;
-    setAlbum({ ...album, [name]: value });
+
+    setAlbum({
+      ...album,
+      [name]:
+        name === "price"
+          ? Number(value)
+          : name === "availability"
+            ? value === "true"
+            : value,
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    await postAlbum(album, frontImage, backImage);
+    if (albumSelectedEdit) {
+      await patchAlbum(album, frontImage, backImage);
+    } else {
+      await postAlbum(album, frontImage, backImage);
+    }
 
     setAlbum(defaulState);
     setFrontImage(null);
     setBackImage(null);
   };
+
+  useEffect(() => {
+    if (albumSelectedEdit) {
+      getAlbum();
+    }
+  }, [albumSelectedEdit]);
 
   return (
     <main className="min-h-screen bg-zinc-100 px-6 py-10">
@@ -89,7 +179,7 @@ function AdminForm() {
             Add New Record
           </h1>
           <p className="mt-2 text-sm text-zinc-500">
-            Add a new record to the Metal Vault collection.
+            Add a new record to the collection.
           </p>
         </div>
 
@@ -272,6 +362,14 @@ function AdminForm() {
                 Front Cover
               </span>
 
+              {album.frontImage && (
+                <img
+                  src={album.frontImage}
+                  alt="Front cover"
+                  className="h-48 w-full rounded-md border border-zinc-200 object-contain"
+                />
+              )}
+
               <input
                 type="file"
                 accept="image/*"
@@ -286,6 +384,14 @@ function AdminForm() {
               <span className="text-sm font-semibold text-zinc-800">
                 Back Cover
               </span>
+
+              {album.backImage && (
+                <img
+                  src={album.backImage}
+                  alt="Back cover"
+                  className="h-48 w-full rounded-md border border-zinc-200 object-contain"
+                />
+              )}
 
               <input
                 type="file"
@@ -303,7 +409,7 @@ function AdminForm() {
               type="submit"
               className="rounded-md bg-zinc-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2"
             >
-              Add Record
+              {albumSelectedEdit ? "Update Record" : "Add Record"}
             </button>
           </div>
         </form>

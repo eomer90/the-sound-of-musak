@@ -1,11 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import AdminForm from "./AdminForm";
+import AdminEdit from "./AdminEdit";
 
 const SERVER = "http://localhost:3000";
 
 function Admin() {
+  const [switchPanel, setSwitchPanel] = useState<boolean>(true);
+  const [albumSelectedEdit, setAlbumSelectedEdit] = useState<string>("");
+
   const navigate = useNavigate();
 
   const logout = () => {
@@ -68,8 +72,42 @@ function Admin() {
           <p className="text-zinc-400">Admin Panel</p>
         </div>
       </header>
-      <main>
-        <AdminForm />
+
+      <main className="min-h-screen bg-zinc-100 px-6 py-10">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-8 flex gap-2 rounded-lg border border-zinc-200 bg-white p-2 shadow-sm">
+            <button
+              onClick={() => setSwitchPanel(true)}
+              className={`rounded-md px-5 py-2.5 text-sm font-semibold transition ${
+                switchPanel
+                  ? "bg-zinc-950 text-white"
+                  : "text-zinc-600 hover:bg-zinc-100"
+              }`}
+            >
+              Upload New Record
+            </button>
+
+            <button
+              onClick={() => setSwitchPanel(false)}
+              className={`rounded-md px-5 py-2.5 text-sm font-semibold transition ${
+                !switchPanel
+                  ? "bg-zinc-950 text-white"
+                  : "text-zinc-600 hover:bg-zinc-100"
+              }`}
+            >
+              Edit Records
+            </button>
+          </div>
+
+          {switchPanel ? (
+            <AdminForm albumSelectedEdit={albumSelectedEdit} />
+          ) : (
+            <AdminEdit
+              setAlbumSelectedEdit={setAlbumSelectedEdit}
+              setSwitchPanel={setSwitchPanel}
+            />
+          )}
+        </div>
       </main>
 
       <footer className="mt-12 border-t border-zinc-800 bg-zinc-950 text-white">

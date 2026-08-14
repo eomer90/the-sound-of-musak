@@ -10,4 +10,6 @@ export interface NewAlbum {
   genre: string;
   availability: boolean;
   desc: string;
+  frontImage?: string;
+  backImage?: string;
 }
