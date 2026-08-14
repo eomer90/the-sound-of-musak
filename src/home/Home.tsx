@@ -127,10 +127,17 @@ function Home({ itemsInCart }: CartProps) {
             </p>
           </div>
 
-          <div className="mt-8 border-t border-zinc-800 pt-6">
+          <div className="mt-8 flex items-center justify-between border-t border-zinc-800 pt-6">
             <p className="text-sm text-zinc-500">
               © 2026 The Sound of Musak. All rights reserved.
             </p>
+
+            <Link
+              to="/admin/login"
+              className="rounded-md border border-zinc-700 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-400 transition hover:border-zinc-500 hover:bg-zinc-900 hover:text-white"
+            >
+              Staff Login
+            </Link>
           </div>
         </div>
       </footer>

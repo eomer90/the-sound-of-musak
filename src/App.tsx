@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 
 import Home from "./home/Home";
 import Admin from "./admin/Admin";
+import AdminLogin from "./admin/AdminLogin";
 import Details from "./album/Details";
 import Cart from "./home/Cart";
 import Checkout from "./home/Checkout";
@@ -24,6 +25,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home itemsInCart={itemsInCart} />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
         <Route
           path="/albums/:id"
           element={
